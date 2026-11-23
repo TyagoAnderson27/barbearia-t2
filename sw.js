@@ -1,4 +1,4 @@
-const CACHE = 't2-barbershop-v2';
+const CACHE = 't2-barbershop-v3';
 const ARQUIVOS = [
   './',
   './index.html',
