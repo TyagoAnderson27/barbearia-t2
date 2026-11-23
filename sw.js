@@ -7,7 +7,8 @@ const ARQUIVOS = [
   './script.js',
   './firebase-config.js',
   './manifest.json',
-  './image/logo.jpg'
+  './image/logo.jpg',
+  './image/dev-logo.png'
 ];
 
 self.addEventListener('install', (e) => {
