@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T2 Barbershop</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Great+Vibes&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#c8171e">
@@ -29,6 +29,7 @@
   <div class="wrap bar">
     <a class="brand" href="#topo"><span class="mark stripes" aria-hidden="true"></span><span id="marca">Barbearia Navalha</span></a>
     <nav aria-label="Seções">
+      <a href="#natal" id="navNatal" class="nav-natal" hidden>Natal</a>
       <a href="#servicos">Serviços</a>
       <a href="#barbeiros">Barbeiros</a>
       <a href="#trabalhos">Trabalhos</a>
@@ -61,6 +62,29 @@
   </section>
 
   <div class="pole-band stripes" aria-hidden="true"></div>
+
+  <!-- Evento extra (Corujão de Natal): preenchido pelo script a partir de CONFIG.extras e escondido depois da data -->
+  <section class="natal" id="natal" aria-labelledby="natalTitulo" hidden>
+    <div class="natal-luzes" aria-hidden="true"></div>
+    <div class="wrap natal-grid">
+      <figure class="natal-arte" id="natalArteBox"><img id="natalArte" alt="" loading="lazy" width="1024" height="1536"></figure>
+      <div class="natal-info">
+        <p class="natal-tag" id="natalSub">Especial de Natal</p>
+        <h2 class="natal-titulo" id="natalTitulo">Corujão</h2>
+        <div class="natal-quando">
+          <div><b id="natalData"></b><span id="natalDia"></span></div>
+          <div><b id="natalFaixa"></b><span>horários extras à noite</span></div>
+        </div>
+        <p class="natal-lead">Cuide do seu visual também no Natal. Escolha um dos horários abaixo e garanta o seu.</p>
+        <p class="natal-rot">Horários disponíveis</p>
+        <div class="natal-slots" id="natalSlots"></div>
+        <div class="natal-sinal">
+          <strong>Agendamento mediante pagamento de <span id="natalSinal">50%</span> do valor do serviço.</strong>
+          <span>Escolha o horário, monte seu serviço e envie o pedido. A barbearia responde no WhatsApp com os dados do pagamento, e o horário fica garantido depois do sinal.</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="block" id="servicos">
     <div class="wrap">
@@ -148,7 +172,9 @@
             <div><dt>Hora</dt><dd id="rHora"></dd></div>
             <div id="rDescLinha" hidden><dt id="rDescRot">Desconto</dt><dd id="rDesc"></dd></div>
             <div class="total"><dt>Total</dt><dd id="rTotal"></dd></div>
+            <div class="sinal" id="rSinalLinha" hidden><dt id="rSinalRot">Sinal para garantir</dt><dd id="rSinal"></dd></div>
           </dl>
+          <p class="aviso aviso-sinal" id="sinalAviso" hidden></p>
           <a class="btn btn-primary" id="enviar" href="#agendar" target="_blank" rel="noopener" aria-disabled="true">Agendar pelo WhatsApp</a>
           <p class="falta" id="falta" aria-live="polite"></p>
           <p class="aviso" id="aviso" hidden></p>
@@ -179,6 +205,20 @@
     <div>
       <h3>Instagram</h3>
       <p><a id="fInsta" href="#" target="_blank" rel="noopener">Instagram</a></p>
+    </div>
+  </div>
+  <div class="wrap chegar" id="como-chegar">
+    <div class="chegar-info">
+      <h3>Como chegar</h3>
+      <p class="chegar-end"><span id="chegarEnd"></span><br><span id="chegarBairro" class="bairro"></span></p>
+      <div class="chegar-btns">
+        <a class="btn btn-primary btn-small" id="btnRota" href="#" target="_blank" rel="noopener">Traçar rota</a>
+        <a class="btn btn-small" id="btnMaps" href="#" target="_blank" rel="noopener">Abrir no Google Maps</a>
+        <a class="btn btn-small" id="btnWaze" href="#" target="_blank" rel="noopener">Ir com Waze</a>
+      </div>
+    </div>
+    <div class="mapa">
+      <iframe id="mapa" title="Mapa da T2 Barbershop no Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </div>
     <div class="wrap rodape-dev">

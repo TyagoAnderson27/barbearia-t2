@@ -64,6 +64,9 @@ Todos os dados da barbearia ficam no arquivo `dados.js`.
 | `passoMin` | Intervalo entre os horários, em minutos |
 | `antecedenciaMin` | Antecedência mínima para agendar no mesmo dia, em minutos |
 | `galeria` | Lista de fotos (`src` e `legenda`). Lista vazia (`[]`) oculta a seção |
+| `descontoCombo` | % de desconto para 2 ou mais serviços. `0` desliga (valor atual) |
+| `mapa` | "Como chegar" do rodapé: `coord` (latitude,longitude), `bairro` e `link` da ficha no Google Maps |
+| `extras` | Horários extras em datas especiais (ex.: Corujão de Natal): `data`, `titulo`, `subtitulo`, `horas`, `sinal` (% pago antecipado) e `imagem`. A seção some sozinha depois da data. Lista vazia (`[]`) desliga |
 
 ### Serviços (`SERVICOS`)
 

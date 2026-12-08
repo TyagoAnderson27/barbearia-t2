@@ -290,7 +290,10 @@
     const dia = $("#dia").value;
     if (!dia) { sel.innerHTML = ""; return; }
     const h = CONFIG.horarios[parseISO(dia).getDay()];
-    if (!h) {
+    // Horários extras de datas especiais (CONFIG.extras, ex.: Corujão de Natal)
+    const ex = (CONFIG.extras || []).find((x) => x && x.data === dia);
+    const extras = ex ? ex.horas.map((t) => { const p = String(t).split(":").map(Number); return p[0] * 60 + (p[1] || 0); }) : [];
+    if (!h && !extras.length) {
       sel.innerHTML = '<option value="">Fechado neste dia</option>';
       sel.disabled = true; btn.disabled = true;
       return;
@@ -300,10 +303,14 @@
     const barb = $("#barbeiroSel").value;
     const antes = sel.value;
     let opcoes = "";
-    for (let m = h[0] * 60; m + serv.min <= h[1] * 60; m += CONFIG.passoMin) {
+    const horas = [];
+    if (h) for (let m = h[0] * 60; m + serv.min <= h[1] * 60; m += CONFIG.passoMin) horas.push(m);
+    extras.forEach((m) => { if (horas.indexOf(m) < 0) horas.push(m); });
+    horas.sort((a, b) => a - b).forEach((m) => {
       const ocupado = reservas.some((r) => r.barbeiroId === barb && m < r.fim && m + serv.min > r.inicio);
-      opcoes += '<option value="' + m + '"' + (ocupado ? " disabled" : "") + ">" + horaFmt(m) + (ocupado ? " (ocupado)" : "") + "</option>";
-    }
+      const tag = extras.indexOf(m) >= 0 ? " · " + ex.titulo + " (sinal " + ex.sinal + "%)" : "";
+      opcoes += '<option value="' + m + '"' + (ocupado ? " disabled" : "") + ">" + horaFmt(m) + tag + (ocupado ? " (ocupado)" : "") + "</option>";
+    });
     sel.innerHTML = opcoes || '<option value="">Sem horários</option>';
     if (antes && !sel.querySelector('option[value="' + antes + '"][disabled]')) sel.value = antes;
     else { const livre = sel.querySelector("option:not([disabled])"); if (livre) sel.value = livre.value; }

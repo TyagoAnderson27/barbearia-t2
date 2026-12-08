@@ -21,7 +21,25 @@
       { src: "image/corte-4.jpg", legenda: "Pigmentação" },
       { src: "image/corte-5.jpg", legenda: "Social na tesoura" }
     ],
-    descontoCombo: 5,      // % de desconto quando o cliente monta um combo (2 ou mais serviços). 0 desliga.
+    descontoCombo: 0,      // % de desconto quando o cliente monta um combo (2 ou mais serviços). 0 desliga.
+    // Como chegar (rodapé): coordenadas e link da ficha da T2 no Google Maps
+    mapa: {
+      coord: "-3.8316388,-38.5219083",
+      bairro: "Jangurussu, Fortaleza - CE, 60866-190",
+      link: "https://www.google.com/maps/place/T2+BARBERSHOP/@-3.8316388,-38.5219083,17z/data=!4m6!3m5!1s0x7c75139c2e757b7:0xe79197d25e593d39!8m2!3d-3.8316388!4d-38.5219083"
+    },
+    // Horários extras em datas especiais (ex.: Corujão de Natal). Somam-se ao expediente normal do dia.
+    // A seção some do site sozinha depois que a data passa. Para tirar antes, deixe: extras: []
+    extras: [
+      {
+        data: "2026-12-23",
+        titulo: "Corujão",
+        subtitulo: "Especial de Natal",
+        horas: ["20:00", "20:40", "21:20", "22:00", "22:40", "23:00"],
+        sinal: 50,                         // % do valor pago antecipado para garantir o horário
+        imagem: "image/corujao-natal.jpg"  // arte da campanha ("" para não mostrar)
+      }
+    ],
     passoMin: 30,          // intervalo entre horários
     antecedenciaMin: 30    // antecedência mínima para agendar no mesmo dia
   };

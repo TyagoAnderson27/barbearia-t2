@@ -26,7 +26,7 @@ function zapFmt(n) {
 
 // % de desconto do combo (2 ou mais serviços). Pode mudar em dados.js com descontoCombo: 5 (0 desliga)
 const PCT = typeof CONFIG.descontoCombo === "number" ? CONFIG.descontoCombo : 5;
-const state = { servicos: [], barbeiro: "qualquer", data: null, hora: null, nome: "", tel: "" };
+const state = { servicos: [], barbeiro: "qualquer", data: null, hora: null, horaDesejada: null, nome: "", tel: "" };
 // Serviços escolhidos somados em um único atendimento: tempo total, subtotal e desconto de combo (2 ou mais).
 const svc = () => {
   const sel = SERVICOS.filter((s) => state.servicos.indexOf(s.id) >= 0);
@@ -46,16 +46,33 @@ const svc = () => {
 };
 const brb = () => BARBEIROS.find((b) => b.id === state.barbeiro);
 
+// ---- Horários extras (datas especiais, ex.: Corujão de Natal) ----
+const hm = (t) => { const p = String(t).split(":").map(Number); return p[0] * 60 + (p[1] || 0); };
+const EXTRAS = (CONFIG.extras || []).filter((e) => e && e.data && e.horas && e.horas.length)
+  .map((e) => Object.assign({}, e, { mins: e.horas.map(hm).sort((a, b) => a - b) }));
+const extraDoDia = (iso) => EXTRAS.find((e) => e.data === iso);
+const ehExtra = (iso, m) => { const e = extraDoDia(iso); return !!e && m != null && e.mins.indexOf(m) >= 0; };
+// O próximo evento extra que ainda não terminou (some do site 30 min depois do último horário)
+function extraAtivo() {
+  const agora = new Date();
+  return EXTRAS.filter((e) => {
+    const d = parseISO(e.data);
+    return agora < new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, e.mins[e.mins.length - 1] + 30);
+  }).sort((a, b) => (a.data < b.data ? -1 : 1))[0];
+}
+const extraValor = (e, preco) => (preco == null ? null : Math.round(preco * e.sinal) / 100);
+
 function slotsDoDia(dia, duracao) {
   const h = CONFIG.horarios[dia.getDay()];
-  if (!h) return [];
-  const ini = h[0] * 60, fim = h[1] * 60;
+  const extra = extraDoDia(toISO(dia));
+  if (!h && !extra) return [];
   const agora = new Date();
   const hoje = toISO(agora) === toISO(dia);
   const limite = hoje ? agora.getHours() * 60 + agora.getMinutes() + CONFIG.antecedenciaMin : -1;
   const out = [];
-  for (let m = ini; m + duracao <= fim; m += CONFIG.passoMin) if (m >= limite) out.push(m);
-  return out;
+  if (h) for (let m = h[0] * 60; m + duracao <= h[1] * 60; m += CONFIG.passoMin) if (m >= limite) out.push(m);
+  if (extra) extra.mins.forEach((m) => { if (m >= limite && out.indexOf(m) < 0) out.push(m); });
+  return out.sort((a, b) => a - b);
 }
 function proximoDiaAberto() {
   const t = new Date();
@@ -131,6 +148,14 @@ function textoMarca() {
   $("#fOutro").textContent = CONFIG.outroTelefone ? "Outro contato: " + CONFIG.outroTelefone : "";
   $("#fInsta").textContent = "@" + CONFIG.instagram;
   $("#fInsta").href = "https://instagram.com/" + CONFIG.instagram;
+  const mp = CONFIG.mapa || {};
+  const lugar = encodeURIComponent(mp.coord || CONFIG.nome + ", " + CONFIG.endereco + (mp.bairro ? ", " + mp.bairro : ""));
+  $("#chegarEnd").textContent = CONFIG.endereco;
+  $("#chegarBairro").textContent = mp.bairro || "";
+  $("#btnRota").href = "https://www.google.com/maps/dir/?api=1&destination=" + lugar;
+  $("#btnMaps").href = mp.link || "https://www.google.com/maps/search/?api=1&query=" + lugar;
+  $("#btnWaze").href = mp.coord ? "https://waze.com/ul?ll=" + lugar + "&navigate=yes" : "https://waze.com/ul?q=" + lugar + "&navigate=yes";
+  $("#mapa").src = "https://maps.google.com/maps?q=" + lugar + "&z=17&hl=pt-BR&output=embed";
   $("#heroArt").hidden = !CONFIG.mostrarLogo;
   document.title = CONFIG.nome;
 }
@@ -148,6 +173,11 @@ function renderStatus() {
   const h = CONFIG.horarios[agora.getDay()];
   const min = agora.getHours() * 60 + agora.getMinutes();
   const dot = $("#dot"), tx = $("#statusTxt"), sub = $("#statusSub");
+  const ex = extraDoDia(toISO(agora));
+  if (ex && min >= ex.mins[0] && min < ex.mins[ex.mins.length - 1] + 40 && !(h && min < h[1] * 60)) {
+    dot.classList.add("on"); tx.textContent = "Aberto agora"; sub.textContent = ex.titulo + " (" + ex.subtitulo + "): atendimento até tarde hoje.";
+    return;
+  }
   if (h && min >= h[0] * 60 && min < h[1] * 60) {
     dot.classList.add("on"); tx.textContent = "Aberto agora"; sub.textContent = "Atendemos até as " + hLabel(h[1]) + " hoje.";
     return;
@@ -209,12 +239,15 @@ function renderGaleria() {
 function renderSlots() {
   const box = $("#horarios");
   const dia = parseISO(state.data);
+  const extra = extraDoDia(state.data);
   if (!svc().qtd) {
     state.hora = null;
-    box.innerHTML = '<p class="note">Marque pelo menos um serviço acima para ver os horários.</p>';
+    box.innerHTML = state.horaDesejada != null && extra
+      ? '<p class="note note-extra">Marque o serviço acima. O horário das <b>' + horaFmt(state.horaDesejada) + "</b> do " + extra.titulo + " já fica selecionado.</p>"
+      : '<p class="note">Marque pelo menos um serviço acima para ver os horários.</p>';
     return;
   }
-  if (!CONFIG.horarios[dia.getDay()]) {
+  if (!CONFIG.horarios[dia.getDay()] && !extra) {
     state.hora = null;
     const av = CONFIG.avisoDia && CONFIG.avisoDia[dia.getDay()];
     box.innerHTML = av ? '<p class="note">Neste dia o atendimento é ' + av.toLowerCase() + ', sem agendamento pelo site. Escolha outra data.</p>'
@@ -233,10 +266,57 @@ function renderSlots() {
     return;
   }
   if (lista.indexOf(state.hora) < 0) state.hora = null;
-  box.innerHTML = '<div class="slots" role="radiogroup" aria-label="Horário">' + lista.map((m) =>
-    '<label class="slot"><input class="vh" type="radio" name="hora" value="' + m + '"' + (m === state.hora ? " checked" : "") + "><span>" + horaFmt(m) + "</span></label>"
-  ).join("") + "</div>" +
+  if (state.horaDesejada != null) {
+    if (lista.indexOf(state.horaDesejada) >= 0) state.hora = state.horaDesejada;
+    state.horaDesejada = null;
+  }
+  const temExtra = extra && lista.some((m) => ehExtra(state.data, m));
+  box.innerHTML = '<div class="slots" role="radiogroup" aria-label="Horário">' + lista.map((m) => {
+    const x = ehExtra(state.data, m);
+    return '<label class="slot' + (x ? " slot-extra" : "") + '"><input class="vh" type="radio" name="hora" value="' + m + '"' + (m === state.hora ? " checked" : "") +
+      (x ? ' aria-describedby="notaExtra"' : "") + "><span>" + horaFmt(m) + (x ? "<small>" + extra.titulo + "</small>" : "") + "</span></label>";
+  }).join("") + "</div>" +
+    (temExtra ? '<p class="note note-extra" id="notaExtra"><b>' + extra.titulo + " (" + extra.subtitulo + "):</b> os horários em dourado são extras e o agendamento é feito mediante pagamento de " + extra.sinal + "% do valor do serviço.</p>" : "") +
     (AGENDA.falhou[state.data] ? '<p class="fine">Não foi possível conferir os horários já ocupados agora. A barbearia confirma pelo WhatsApp.</p>' : "");
+}
+
+// ---- Seção do evento extra (Corujão de Natal) ----
+// Um horário aparece esgotado quando nenhum barbeiro está livre (só funciona com o Firebase ligado)
+function algumLivre(data, inicio) {
+  if (!AGENDA.ativa || !AGENDA.cache[data]) return true;
+  const lista = AGENDA.cache[data].lista;
+  return BARBEIROS.some((b) => b.id !== "qualquer" && !lista.some((o) => o.barbeiro === b.id && inicio < o.fim && inicio + 30 > o.inicio));
+}
+function renderNatal() {
+  const e = extraAtivo();
+  $("#natal").hidden = !e;
+  $("#navNatal").hidden = !e;
+  if (!e) return;
+  const d = parseISO(e.data);
+  $("#natalTitulo").textContent = e.titulo;
+  $("#natalSub").textContent = e.subtitulo;
+  $("#natalData").textContent = pad(d.getDate()) + "/" + pad(d.getMonth() + 1);
+  $("#natalDia").textContent = DIAS[d.getDay()];
+  $("#natalFaixa").textContent = horaFmt(e.mins[0]) + " às " + horaFmt(e.mins[e.mins.length - 1]);
+  $("#natalSinal").textContent = e.sinal + "%";
+  $("#natalArteBox").hidden = !e.imagem;
+  if (e.imagem) { $("#natalArte").src = e.imagem; $("#natalArte").alt = e.titulo + " " + e.subtitulo + ": horários extras no dia " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+  const agora = new Date();
+  const hoje = toISO(agora) === e.data;
+  const limite = hoje ? agora.getHours() * 60 + agora.getMinutes() + CONFIG.antecedenciaMin : -1;
+  $("#natalSlots").innerHTML = e.mins.map((m) => {
+    const fora = m < limite || !algumLivre(e.data, m);
+    return fora
+      ? '<span class="natal-slot esgotado" aria-label="' + horaFmt(m) + ' indisponível"><b>' + horaFmt(m) + "</b><small>Esgotado</small></span>"
+      : '<a class="natal-slot" href="#agendar" data-extra-data="' + e.data + '" data-extra-hora="' + m + '" aria-label="Agendar às ' + horaFmt(m) + '"><b>' + horaFmt(m) + "</b><small>Disponível</small></a>";
+  }).join("");
+}
+function escolherExtra(data, m) {
+  state.data = data;
+  $("#data").value = data;
+  state.hora = null;
+  state.horaDesejada = m;
+  atualizarTudo();
 }
 
 // Número que recebe o pedido: o do barbeiro escolhido ou, sem ele, o da barbearia
@@ -250,19 +330,23 @@ function dataLonga() {
   const d = parseISO(state.data);
   return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " (" + DIAS[d.getDay()] + ")";
 }
+function sinalTxt(e) {
+  const v = extraValor(e, svc().preco);
+  return v == null ? e.sinal + "% do valor combinado" : moeda(v) + " (" + e.sinal + "%)";
+}
 function mensagem() {
+  const e = ehExtra(state.data, state.hora) ? extraDoDia(state.data) : null;
   return [
-    "*Novo agendamento* - " + CONFIG.nome,
+    "*Novo agendamento* - " + CONFIG.nome + (e ? " | " + e.titulo + " " + e.subtitulo : ""),
     "",
     "*Nome:* " + state.nome.trim(),
     "*Serviço" + (svc().qtd > 1 ? "s (combo)" : "") + ":* " + svc().nome,
     "*Barbeiro:* " + brb().nome,
     "*Data:* " + dataLonga(),
-    "*Hora:* " + horaFmt(state.hora),
+    "*Hora:* " + horaFmt(state.hora) + (e ? " (horário extra do " + e.titulo + ")" : ""),
     "*Valor:* " + (svc().preco == null ? "a combinar" : svc().desconto ? moeda(svc().preco) + " (combo com " + svc().pct + "% de desconto)" : moeda(svc().preco)),
-    "",
-    "Aguardo a confirmação."
-  ].join("\n");
+  ].concat(e ? ["*Sinal para garantir:* " + sinalTxt(e), "", "Me envie os dados para pagar o sinal. Sei que o horário só fica garantido depois do pagamento."]
+    : ["", "Aguardo a confirmação."]).join("\n");
 }
 // Aceita (85) 99999-9999, 85999999999 ou 5585999999999. Devolve "55" + DDD + número, ou "" se inválido.
 function telDigitos(t) {
@@ -288,6 +372,15 @@ function atualizarResumo() {
   $("#rDescLinha").hidden = !svc().desconto;
   $("#rDescRot").textContent = "Desconto do combo (" + svc().pct + "%)";
   $("#rDesc").textContent = "- " + moeda(svc().desconto);
+  const ex = ehExtra(state.data, state.hora) && svc().qtd ? extraDoDia(state.data) : null;
+  $("#rSinalLinha").hidden = !ex;
+  $("#sinalAviso").hidden = !ex;
+  if (ex) {
+    $("#rSinalRot").textContent = "Sinal para garantir (" + ex.sinal + "%)";
+    $("#rSinal").textContent = svc().preco == null ? "A combinar" : moeda(extraValor(ex, svc().preco));
+    $("#sinalAviso").textContent = ex.titulo + " (" + ex.subtitulo + "): o agendamento é feito mediante pagamento de " + ex.sinal +
+      "% do valor do serviço. Depois de enviar o pedido, a barbearia manda os dados do pagamento pelo WhatsApp.";
+  }
   desenharCombo();
 
   const f = faltando();
@@ -313,6 +406,7 @@ function atualizarTudo() {
   if (AGENDA.ativa) {
     carregarOcupados(d).then(() => {
       if (state.data === d) { renderSlots(); atualizarResumo(); }
+      if (extraDoDia(d)) renderNatal();
     });
   }
 }
@@ -348,6 +442,8 @@ function escolherServico(id) {
 }
 function alternarServico(id, marcado) {
   const i = state.servicos.indexOf(id);
+  // horário extra já escolhido continua marcado se ainda couber (ex.: Corujão)
+  if (ehExtra(state.data, state.hora)) state.horaDesejada = state.hora;
   if (marcado && i < 0) state.servicos.push(id);
   if (!marcado && i >= 0) {
     state.servicos.splice(i, 1);
@@ -365,12 +461,14 @@ function escolherBarbeiro(id) {
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-servico]"); if (a) escolherServico(a.dataset.servico);
   const b = e.target.closest("a[data-barbeiro]"); if (b) escolherBarbeiro(b.dataset.barbeiro);
+  const x = e.target.closest("a[data-extra-hora]"); if (x) escolherExtra(x.dataset.extraData, Number(x.dataset.extraHora));
 });
 $("#servicoOpcoes").addEventListener("change", (e) => { if (e.target.name === "servico") alternarServico(e.target.value, e.target.checked); });
 $("#barbeiro").addEventListener("change", (e) => escolherBarbeiro(e.target.value));
 $("#data").addEventListener("change", (e) => {
   if (e.target.value) state.data = e.target.value;
   state.hora = null;
+  state.horaDesejada = null;
   atualizarTudo();
 });
 $("#horarios").addEventListener("change", (e) => {
@@ -422,6 +520,8 @@ const campoData = $("#data");
 campoData.min = toISO(new Date());
 campoData.value = state.data;
 atualizarTudo();
+renderNatal();
+if (extraAtivo() && AGENDA.ativa) carregarOcupados(extraAtivo().data).then(renderNatal);
 
 window.addEventListener('load', () => {
   const preloader = document.getElementById('preloader');

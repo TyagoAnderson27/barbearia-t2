@@ -364,3 +364,88 @@ section.block.sem-topo { padding-top: 0; }
 .rodape-dev img { width: 160px; height: auto; border-radius: 12px; opacity: .92; }
 .rodape-dev a { display: block; line-height: 0; border-radius: 12px; }
 .rodape-dev a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* ==========================================================================
+   CORUJÃO DE NATAL (evento extra em CONFIG.extras): preto e dourado da arte da campanha
+   ========================================================================== */
+:root { --gold: #d9a845; --gold-2: #f6d98b; --gold-ink: #1a1306; }
+.nav-natal { color: var(--gold-2) !important; }
+
+.natal {
+  position: relative; overflow: hidden; padding-block: 56px;
+  background:
+    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(217, 168, 69, .18), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, rgba(200, 23, 30, .16), transparent 70%),
+    #070707;
+  border-block: 1px solid rgba(217, 168, 69, .35);
+}
+.natal-luzes { position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(circle, var(--gold-2) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle, #fff3c4 0 1px, transparent 2px);
+  background-size: 90px 90px, 140px 140px; background-position: 0 0, 45px 60px;
+  -webkit-mask-image: linear-gradient(#000, transparent 75%); mask-image: linear-gradient(#000, transparent 75%); }
+@media (prefers-reduced-motion: no-preference) {
+  .natal-luzes { animation: piscar 3.2s ease-in-out infinite alternate; }
+  @keyframes piscar { from { opacity: .25; } to { opacity: .7; } }
+  .natal-info > * { animation: subir .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .natal-info > :nth-child(2) { animation-delay: .08s; } .natal-info > :nth-child(3) { animation-delay: .16s; }
+  .natal-info > :nth-child(n+4) { animation-delay: .24s; }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+  .natal-slot:not(.esgotado) { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+  .natal-slot:not(.esgotado):hover { transform: translateY(-2px); }
+}
+.natal-grid { position: relative; display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
+@media (min-width: 860px) { .natal-grid { grid-template-columns: minmax(0, .85fr) 1.15fr; gap: 56px; } .natal { padding-block: 80px; } }
+.natal-arte { margin: 0 auto; max-width: 420px; width: 100%; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(217, 168, 69, .5); box-shadow: 0 24px 60px rgba(0, 0, 0, .65), 0 0 0 6px rgba(217, 168, 69, .08); }
+.natal-arte img { display: block; width: 100%; height: auto; }
+.natal-info { min-width: 0; }
+.natal-tag { display: inline-block; padding: 7px 16px; border: 1px solid var(--gold); border-radius: 999px;
+  font: 700 15px/1 var(--font-label); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-2); }
+.natal-titulo { margin-top: 10px; font: 400 clamp(64px, 14vw, 116px)/1.05 'Great Vibes', 'Brush Script MT', cursive; text-transform: none;
+  background: linear-gradient(180deg, #fff1c2 0%, var(--gold-2) 35%, var(--gold) 70%, #a8761f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; padding-right: .1em; }
+.natal-quando { display: grid; grid-template-columns: auto 1fr; margin-top: 6px; border-block: 1px solid rgba(217, 168, 69, .35); }
+.natal-quando > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 14px 0; min-width: 0; }
+.natal-quando > div + div { padding-left: 16px; border-left: 1px solid rgba(217, 168, 69, .35); }
+.natal-quando b { font: 800 clamp(26px, 7vw, 40px)/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+.natal-quando span { font: 600 clamp(12px, 3.4vw, 15px)/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-2); }
+.natal-lead { margin-top: 18px; color: #d6d0c4; font-size: 17px; max-width: 48ch; }
+.natal-rot { margin-top: 22px; font: 700 15px/1 var(--font-label); letter-spacing: .18em; text-transform: uppercase; color: var(--gold-2); }
+.natal-slots { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.natal-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 10px; text-decoration: none;
+  border: 1.5px solid var(--gold); background: linear-gradient(180deg, rgba(217, 168, 69, .12), rgba(0, 0, 0, .3)); color: #fff; }
+.natal-slot b { font: 800 30px/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.natal-slot small { font: 600 12px/1 var(--font-label); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-2); }
+.natal-slot:not(.esgotado):hover { background: var(--gold); color: var(--gold-ink); box-shadow: 0 8px 24px rgba(217, 168, 69, .3); }
+.natal-slot:not(.esgotado):hover small { color: var(--gold-ink); }
+.natal-slot.esgotado { border-color: #3a3428; background: transparent; color: #6f6a60; }
+.natal-slot.esgotado b { text-decoration: line-through; }
+.natal-slot.esgotado small { color: #6f6a60; }
+.natal-sinal { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 10px;
+  border-left: 4px solid var(--red); background: rgba(200, 23, 30, .12); }
+.natal-sinal strong { font: 700 19px/1.25 var(--font-label); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+.natal-sinal strong span { color: var(--gold-2); }
+.natal-sinal > span { color: #d6d0c4; font-size: 15px; }
+
+/* Horários extras dentro da agenda */
+.slot.slot-extra span { border-color: var(--gold); color: var(--gold-2); background: rgba(217, 168, 69, .08); }
+.slot span small { display: block; margin-top: 4px; font: 600 11px/1 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
+.slot.slot-extra input:checked + span { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.note-extra { margin-top: 12px; border-color: rgba(217, 168, 69, .6); color: #e9dfc8; }
+.note-extra b { color: var(--gold-2); }
+.sum .sinal dt { color: var(--gold-2); }
+.sum .sinal dd { color: var(--gold-2); font: 800 24px/1 var(--font-display); }
+.sum .sinal { align-items: baseline; }
+.aviso-sinal { border: 1px solid rgba(217, 168, 69, .5); background: rgba(217, 168, 69, .08); color: #efe6d2; }
+
+/* ---- Como chegar (rodapé) ---- */
+.chegar { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+@media (min-width: 860px) { .chegar { grid-template-columns: minmax(0, 1fr) 1.6fr; gap: 32px; } }
+.chegar h3 { font: 700 18px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+.chegar-end { color: var(--muted); }
+.chegar-end span { color: var(--ink); font-weight: 600; }
+.chegar-end span.bairro { color: var(--muted); font-weight: 400; }
+.chegar-btns { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.mapa { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 16 / 9; min-height: 260px; }
+.mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.25) contrast(1.05); }
