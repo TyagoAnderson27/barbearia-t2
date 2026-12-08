@@ -345,8 +345,61 @@ function mensagem() {
     "*Data:* " + dataLonga(),
     "*Hora:* " + horaFmt(state.hora) + (e ? " (horário extra do " + e.titulo + ")" : ""),
     "*Valor:* " + (svc().preco == null ? "a combinar" : svc().desconto ? moeda(svc().preco) + " (combo com " + svc().pct + "% de desconto)" : moeda(svc().preco)),
-  ].concat(e ? ["*Sinal para garantir:* " + sinalTxt(e), "", "Me envie os dados para pagar o sinal. Sei que o horário só fica garantido depois do pagamento."]
+  ].concat(e ? ["*Sinal para garantir:* " + sinalTxt(e), "",
+    pixDoSinal(e) ? "Vou mandar o comprovante do Pix do sinal aqui nesta conversa. Sei que o horário só fica garantido depois do pagamento."
+      : "Me envie os dados para pagar o sinal. Sei que o horário só fica garantido depois do pagamento."]
     : ["", "Aguardo a confirmação."]).join("\n");
+}
+
+// ---- Pix do sinal: refaz o "copia e cola" da conta (CONFIG.pix) com o valor do pedido ----
+function crc16(s) {
+  let c = 0xFFFF;
+  new TextEncoder().encode(s).forEach((b) => {
+    c ^= b << 8;
+    for (let i = 0; i < 8; i++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
+  });
+  return c.toString(16).toUpperCase().padStart(4, "0");
+}
+function pixComValor(base, valor) {
+  const campos = [];
+  for (let i = 0; i + 4 <= base.length;) {
+    const id = base.slice(i, i + 2), n = Number(base.slice(i + 2, i + 4));
+    campos.push([id, base.slice(i + 4, i + 4 + n)]);
+    i += 4 + n;
+  }
+  const v = valor.toFixed(2);
+  const lista = campos.filter((c) => c[0] !== "54" && c[0] !== "63");
+  const pos = lista.findIndex((c) => c[0] === "58");
+  lista.splice(pos < 0 ? lista.length : pos, 0, ["54", v]);
+  const s = lista.map((c) => c[0] + pad(c[1].length) + c[1]).join("") + "6304";
+  return s + crc16(s);
+}
+// Devolve o copia e cola com o valor do sinal, ou "" se não der (sem Pix configurado ou serviço sem preço)
+function pixDoSinal(e) {
+  const v = extraValor(e, svc().preco);
+  // Pix do barbeiro escolhido; sem ele (ou em "Qualquer barbeiro"), o Pix geral da barbearia
+  const base = (brb() && brb().pix) || CONFIG.pix;
+  if (!base || v == null || !(v > 0)) return "";
+  try { return pixComValor(base, v); } catch (err) { console.warn("Pix:", err); return ""; }
+}
+let pixDesenhado = "";
+function desenharPix(e) {
+  const box = $("#pixBox");
+  const cod = e ? pixDoSinal(e) : "";
+  box.hidden = !cod;
+  if (!cod || cod === pixDesenhado) return;
+  pixDesenhado = cod;
+  $("#pixValor").textContent = moeda(extraValor(e, svc().preco));
+  $("#pixQr").innerHTML = QR.svg(cod, { ecl: "M", borda: 3, rotulo: "QR Code Pix do sinal" });
+  $("#pixCodigo").value = cod;
+  let nome = CONFIG.nome;
+  for (let i = 0; i + 4 <= cod.length;) {
+    const id = cod.slice(i, i + 2), n = Number(cod.slice(i + 2, i + 4));
+    if (id === "59") { nome = cod.slice(i + 4, i + 4 + n); break; }
+    i += 4 + n;
+  }
+  $("#pixNome").textContent = nome;
+  $("#pixCopiar").textContent = "Copiar código Pix";
 }
 // Aceita (85) 99999-9999, 85999999999 ou 5585999999999. Devolve "55" + DDD + número, ou "" se inválido.
 function telDigitos(t) {
@@ -378,9 +431,11 @@ function atualizarResumo() {
   if (ex) {
     $("#rSinalRot").textContent = "Sinal para garantir (" + ex.sinal + "%)";
     $("#rSinal").textContent = svc().preco == null ? "A combinar" : moeda(extraValor(ex, svc().preco));
-    $("#sinalAviso").textContent = ex.titulo + " (" + ex.subtitulo + "): o agendamento é feito mediante pagamento de " + ex.sinal +
-      "% do valor do serviço. Depois de enviar o pedido, a barbearia manda os dados do pagamento pelo WhatsApp.";
+    $("#sinalAviso").textContent = ex.titulo + " (" + ex.subtitulo + "): o agendamento é feito mediante pagamento de " + ex.sinal + "% do valor do serviço. " +
+      (pixDoSinal(ex) ? "Pague o sinal pelo Pix abaixo, envie o pedido e mande o comprovante na mesma conversa do WhatsApp."
+        : "Depois de enviar o pedido, a barbearia manda os dados do pagamento pelo WhatsApp.");
   }
+  desenharPix(ex);
   desenharCombo();
 
   const f = faltando();
@@ -490,6 +545,18 @@ $("#enviar").addEventListener("click", (e) => {
   const av = $("#aviso");
   av.textContent = "Abrimos o WhatsApp com a mensagem pronta. Falta você enviar. Se não abrir, copie a mensagem e mande para " + zapFmt(zapDestino()) + ".";
   av.hidden = false;
+});
+
+$("#pixCopiar").addEventListener("click", async () => {
+  const campo = $("#pixCodigo"), btn = $("#pixCopiar");
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    btn.textContent = "Código copiado";
+  } catch (err) {
+    campo.focus(); campo.select();
+    btn.textContent = "Selecionado: copie com Ctrl+C";
+  }
+  setTimeout(() => { btn.textContent = "Copiar código Pix"; }, 2500);
 });
 
 $("#copiar").addEventListener("click", async () => {

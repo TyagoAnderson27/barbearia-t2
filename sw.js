@@ -1,9 +1,10 @@
-const CACHE = 't2-barbershop-v4';
+const CACHE = 't2-barbershop-v5';
 const ARQUIVOS = [
   './',
   './index.html',
   './style.css',
   './dados.js',
+  './qr.js',
   './script.js',
   './firebase-config.js',
   './manifest.json',

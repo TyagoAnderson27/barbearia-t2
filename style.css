@@ -449,3 +449,19 @@ section.block.sem-topo { padding-top: 0; }
 .chegar-btns { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
 .mapa { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 16 / 9; min-height: 260px; }
 .mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.25) contrast(1.05); }
+
+/* ---- Pix do sinal (resumo do agendamento) ---- */
+.pix { margin-top: 14px; padding: 16px; border-radius: 10px; border: 1px solid rgba(217, 168, 69, .55);
+  background: linear-gradient(180deg, rgba(217, 168, 69, .10), rgba(0, 0, 0, .2)); }
+.pix-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pix-marca { font: 700 16px/1 var(--font-label); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-2); }
+.pix-topo strong { font: 800 30px/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+.pix-qr { margin: 14px auto 0; width: min(220px, 100%); aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #fff; }
+.pix-qr svg { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) { .pix-qr svg { animation: subir .45s cubic-bezier(.2, .7, .2, 1) both; } }
+.pix-dica { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.pix-codigo { margin-top: 8px; font: 500 13px/1.2 ui-monospace, Menlo, Consolas, monospace !important; min-height: 42px !important; text-overflow: ellipsis; }
+.pix-copiar { width: 100%; margin-top: 8px; border-color: var(--gold); color: var(--gold-2); }
+.pix-copiar:hover { background: var(--gold); color: var(--gold-ink); }
+.pix-receb { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.pix-receb b { color: var(--ink); font-weight: 600; }

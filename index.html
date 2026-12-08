@@ -80,7 +80,7 @@
         <div class="natal-slots" id="natalSlots"></div>
         <div class="natal-sinal">
           <strong>Agendamento mediante pagamento de <span id="natalSinal">50%</span> do valor do serviço.</strong>
-          <span>Escolha o horário, monte seu serviço e envie o pedido. A barbearia responde no WhatsApp com os dados do pagamento, e o horário fica garantido depois do sinal.</span>
+          <span>Escolha o horário e monte seu serviço. No resumo aparece o Pix com o valor exato do sinal: pague, envie o pedido e mande o comprovante no WhatsApp. O horário fica garantido depois do sinal.</span>
         </div>
       </div>
     </div>
@@ -175,6 +175,18 @@
             <div class="sinal" id="rSinalLinha" hidden><dt id="rSinalRot">Sinal para garantir</dt><dd id="rSinal"></dd></div>
           </dl>
           <p class="aviso aviso-sinal" id="sinalAviso" hidden></p>
+          <div class="pix" id="pixBox" hidden>
+            <div class="pix-topo">
+              <span class="pix-marca">Pix do sinal</span>
+              <strong id="pixValor"></strong>
+            </div>
+            <div class="pix-qr" id="pixQr"></div>
+            <p class="pix-dica">Aponte a câmera do app do banco para o QR Code. No celular, use o código copia e cola:</p>
+            <label class="vh" for="pixCodigo">Código Pix copia e cola</label>
+            <input type="text" id="pixCodigo" class="pix-codigo" readonly>
+            <button type="button" class="btn btn-small pix-copiar" id="pixCopiar">Copiar código Pix</button>
+            <p class="pix-receb">Recebedor: <b id="pixNome"></b>. Depois de pagar, envie o pedido e mande o comprovante no WhatsApp.</p>
+          </div>
           <a class="btn btn-primary" id="enviar" href="#agendar" target="_blank" rel="noopener" aria-disabled="true">Agendar pelo WhatsApp</a>
           <p class="falta" id="falta" aria-live="polite"></p>
           <p class="aviso" id="aviso" hidden></p>
@@ -234,6 +246,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="dados.js"></script>
+<script src="qr.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

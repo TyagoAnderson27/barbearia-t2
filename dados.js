@@ -40,6 +40,9 @@
         imagem: "image/corujao-natal.jpg"  // arte da campanha ("" para não mostrar)
       }
     ],
+    // Pix para o sinal dos horários extras: cole aqui o "Pix copia e cola" da conta (sem valor).
+    // O site gera o QR Code e o copia e cola já com o valor do sinal de cada pedido. Deixe "" para não mostrar.
+    pix: "00020126580014br.gov.bcb.pix0136d61c294f-1e7a-4dae-ae0f-4074659da2705204000053039865802BR5919TIAGO SOARES MENDES60085500035362070503***63041963",
     passoMin: 30,          // intervalo entre horários
     antecedenciaMin: 30    // antecedência mínima para agendar no mesmo dia
   };
@@ -59,8 +62,11 @@
   // whatsapp: número do barbeiro (código do país + DDD + número, só dígitos).
   // Se o barbeiro for escolhido, o pedido vai para o número dele.
   // Deixe "" para usar o número da barbearia (CONFIG.whatsapp). "Qualquer barbeiro" sempre usa o da barbearia.
+  // pix: "Pix copia e cola" do barbeiro (sem valor). O sinal dos horários extras cai na conta dele.
+  // Deixe "" para usar o Pix geral (CONFIG.pix). "Qualquer barbeiro" sempre usa o Pix geral.
   const BARBEIROS = [
     { id: "qualquer", nome: "Qualquer barbeiro" },
-    { id: "thiago", nome: "Thiago", fn: "Corte, barba e sobrancelha.", whatsapp: "" },
-    { id: "thiego", nome: "Thiego", fn: "Corte, barba e sobrancelha.", whatsapp: "" }
+    { id: "thiago", nome: "Thiago", fn: "Corte, barba e sobrancelha.", whatsapp: "", pix: "" },
+    // Pix do Thiego: chave celular (85) 99697-8191, recebedor TIEGO SOARES
+    { id: "thiego", nome: "Thiego", fn: "Corte, barba e sobrancelha.", whatsapp: "", pix: "00020126360014br.gov.bcb.pix0114+55859969781915204000053039865802BR5912TIEGO SOARES6009FORTALEZA62070503***63040C40" }
   ];
