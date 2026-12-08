@@ -442,12 +442,13 @@ section.block.sem-topo { padding-top: 0; }
 /* ---- Como chegar (rodapé) ---- */
 .chegar { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
 @media (min-width: 860px) { .chegar { grid-template-columns: minmax(0, 1fr) 1.6fr; gap: 32px; } }
+.chegar > * { min-width: 0; }
 .chegar h3 { font: 700 18px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
 .chegar-end { color: var(--muted); }
 .chegar-end span { color: var(--ink); font-weight: 600; }
 .chegar-end span.bairro { color: var(--muted); font-weight: 400; }
 .chegar-btns { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
-.mapa { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 16 / 9; min-height: 260px; }
+.mapa { position: relative; width: 100%; min-width: 0; height: clamp(260px, 42vw, 380px); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
 .mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.25) contrast(1.05); }
 
 /* ---- Pix do sinal (resumo do agendamento) ---- */
