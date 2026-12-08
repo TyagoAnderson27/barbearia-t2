@@ -299,6 +299,8 @@ function renderNatal() {
   $("#natalDia").textContent = DIAS[d.getDay()];
   $("#natalFaixa").textContent = horaFmt(e.mins[0]) + " às " + horaFmt(e.mins[e.mins.length - 1]);
   $("#natalSinal").textContent = e.sinal + "%";
+  $("#natalRegra").hidden = !e.regra;
+  $("#natalRegra").textContent = e.regra || "";
   $("#natalArteBox").hidden = !e.imagem;
   if (e.imagem) { $("#natalArte").src = e.imagem; $("#natalArte").alt = e.titulo + " " + e.subtitulo + ": horários extras no dia " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
   const agora = new Date();
@@ -348,6 +350,7 @@ function mensagem() {
   ].concat(e ? ["*Sinal para garantir:* " + sinalTxt(e), "",
     pixDoSinal(e) ? "Vou mandar o comprovante do Pix do sinal aqui nesta conversa. Sei que o horário só fica garantido depois do pagamento."
       : "Me envie os dados para pagar o sinal. Sei que o horário só fica garantido depois do pagamento."]
+    .concat(e.regra ? ["Estou ciente de que, se eu não comparecer no horário agendado, perco o valor do sinal."] : [])
     : ["", "Aguardo a confirmação."]).join("\n");
 }
 
@@ -433,8 +436,11 @@ function atualizarResumo() {
     $("#rSinal").textContent = svc().preco == null ? "A combinar" : moeda(extraValor(ex, svc().preco));
     $("#sinalAviso").textContent = ex.titulo + " (" + ex.subtitulo + "): o agendamento é feito mediante pagamento de " + ex.sinal + "% do valor do serviço. " +
       (pixDoSinal(ex) ? "Pague o sinal pelo Pix abaixo, envie o pedido e mande o comprovante na mesma conversa do WhatsApp."
-        : "Depois de enviar o pedido, a barbearia manda os dados do pagamento pelo WhatsApp.");
+        : "Depois de enviar o pedido, a barbearia manda os dados do pagamento pelo WhatsApp.") +
+      (ex.regra ? " " + ex.regra : "");
   }
+  $("#pixRegra").hidden = !(ex && ex.regra);
+  $("#pixRegra").textContent = ex && ex.regra ? ex.regra : "";
   desenharPix(ex);
   desenharCombo();
 

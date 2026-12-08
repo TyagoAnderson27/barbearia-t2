@@ -465,3 +465,9 @@ section.block.sem-topo { padding-top: 0; }
 .pix-copiar:hover { background: var(--gold); color: var(--gold-ink); }
 .pix-receb { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .pix-receb b { color: var(--ink); font-weight: 600; }
+
+/* ---- Aviso de não comparecimento (perde o sinal) ---- */
+.natal-regra { display: block; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .12);
+  font: 600 15px/1.35 var(--font-body); font-style: normal; color: #ffb3b5; }
+.pix-regra { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(200, 23, 30, .14); border-left: 3px solid var(--red);
+  font-size: 13px; font-weight: 600; color: #ffd0d2; }

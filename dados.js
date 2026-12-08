@@ -37,7 +37,9 @@
         subtitulo: "Especial de Natal",
         horas: ["20:00", "20:40", "21:20", "22:00", "22:40", "23:00"],
         sinal: 50,                         // % do valor pago antecipado para garantir o horário
-        imagem: "image/corujao-natal.jpg"  // arte da campanha ("" para não mostrar)
+        imagem: "image/corujao-natal.jpg", // arte da campanha ("" para não mostrar)
+        // aviso de não comparecimento (aparece no site, no resumo, no Pix e na mensagem). "" para não mostrar
+        regra: "Se você não comparecer no horário agendado, perde o valor do sinal."
       }
     ],
     // Pix para o sinal dos horários extras: cole aqui o "Pix copia e cola" da conta (sem valor).

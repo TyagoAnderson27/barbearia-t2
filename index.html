@@ -81,6 +81,7 @@
         <div class="natal-sinal">
           <strong>Agendamento mediante pagamento de <span id="natalSinal">50%</span> do valor do serviço.</strong>
           <span>Escolha o horário e monte seu serviço. No resumo aparece o Pix com o valor exato do sinal: pague, envie o pedido e mande o comprovante no WhatsApp. O horário fica garantido depois do sinal.</span>
+          <em class="natal-regra" id="natalRegra" hidden></em>
         </div>
       </div>
     </div>
@@ -186,6 +187,7 @@
             <input type="text" id="pixCodigo" class="pix-codigo" readonly>
             <button type="button" class="btn btn-small pix-copiar" id="pixCopiar">Copiar código Pix</button>
             <p class="pix-receb">Recebedor: <b id="pixNome"></b>. Depois de pagar, envie o pedido e mande o comprovante no WhatsApp.</p>
+            <p class="pix-regra" id="pixRegra" hidden></p>
           </div>
           <a class="btn btn-primary" id="enviar" href="#agendar" target="_blank" rel="noopener" aria-disabled="true">Agendar pelo WhatsApp</a>
           <p class="falta" id="falta" aria-live="polite"></p>
