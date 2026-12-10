@@ -189,6 +189,24 @@ pre#previa { margin: 10px 0 0; padding: 12px 14px; background: var(--bg); border
 .gallery figure { margin: 0; position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
 .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery figcaption { position: absolute; inset: auto 0 0 0; padding: 32px 14px 12px; color: #fff; font: 600 16px/1.1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
+.gallery figure[role="button"] { cursor: zoom-in; transition: transform .2s ease, border-color .2s ease; }
+.gallery figure[role="button"]:hover { transform: translateY(-3px); border-color: var(--red); }
+.gallery figure[role="button"]:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+.zoom { padding: 0; border: 0; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; background: transparent; color: #fff; }
+.zoom::backdrop { background: rgba(0, 0, 0, .9); }
+.zoom[open] { display: grid; place-items: center; }
+.zoom figure { margin: 0; display: grid; justify-items: center; gap: 12px; padding: 56px 16px 24px; }
+.zoom img { max-width: min(92vw, 720px); max-height: calc(100vh - 140px); width: auto; height: auto; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.zoom figcaption { font: 600 18px/1.1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; }
+.zoom button { position: fixed; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .55); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.zoom button:hover, .zoom button:focus-visible { background: var(--red); border-color: var(--red); outline: none; }
+.zoom-fechar { top: 14px; right: 14px; }
+.zoom-ant { left: 12px; top: 50%; transform: translateY(-50%); }
+.zoom-prox { right: 12px; top: 50%; transform: translateY(-50%); }
+.zoom button[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .gallery figure[role="button"] { transition: none; } .gallery figure[role="button"]:hover { transform: none; } }
+
 .gallery .vazio { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); font: 600 16px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; }
 
 footer { background: var(--surface); border-top: 1px solid var(--line); padding-block: 36px 44px; }

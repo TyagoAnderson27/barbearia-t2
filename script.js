@@ -234,6 +234,65 @@ function renderGaleria() {
     img.addEventListener("error", semFoto);
     if (img.complete && img.naturalWidth === 0) semFoto();
   });
+  ligarZoom();
+}
+
+// Foto ampliada: toque/clique numa foto da galeria abre em tela cheia.
+// Fecha no X, tocando fora da foto ou com Esc; setas (ou deslizar) passam as fotos.
+function ligarZoom() {
+  const figs = [...document.querySelectorAll("#galeria figure")].filter((f) => f.querySelector("img"));
+  if (!figs.length) return;
+  let box = $("#zoom");
+  if (!box) {
+    box = document.createElement("dialog");
+    box.id = "zoom";
+    box.className = "zoom";
+    box.setAttribute("aria-label", "Foto ampliada");
+    box.innerHTML =
+      '<button type="button" class="zoom-fechar" aria-label="Fechar">&times;</button>' +
+      '<button type="button" class="zoom-nav zoom-ant" aria-label="Foto anterior">&#8249;</button>' +
+      '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button type="button" class="zoom-nav zoom-prox" aria-label="Próxima foto">&#8250;</button>';
+    document.body.appendChild(box);
+    box.querySelector(".zoom-fechar").addEventListener("click", () => box.close());
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.tagName === "FIGURE") box.close(); });
+    box.querySelector(".zoom-ant").addEventListener("click", () => box._ir(-1));
+    box.querySelector(".zoom-prox").addEventListener("click", () => box._ir(1));
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") box._ir(-1);
+      if (e.key === "ArrowRight") box._ir(1);
+    });
+    let x0 = null;
+    box.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) box._ir(dx < 0 ? 1 : -1);
+    });
+    box.addEventListener("close", () => { document.body.style.overflow = ""; });
+  }
+  let atual = 0;
+  const mostrar = (i) => {
+    atual = (i + figs.length) % figs.length;
+    const img = figs[atual].querySelector("img");
+    box.querySelector("img").src = img.src;
+    box.querySelector("img").alt = img.alt;
+    box.querySelector("figcaption").textContent = img.alt;
+  };
+  box._ir = (d) => mostrar(atual + d);
+  box.querySelectorAll(".zoom-nav").forEach((b) => { b.hidden = figs.length < 2; });
+  figs.forEach((fig, i) => {
+    fig.tabIndex = 0;
+    fig.setAttribute("role", "button");
+    fig.setAttribute("aria-label", "Ampliar foto: " + fig.querySelector("img").alt);
+    const abrir = () => {
+      mostrar(i);
+      document.body.style.overflow = "hidden";
+      box.showModal();
+    };
+    fig.addEventListener("click", abrir);
+    fig.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
+  });
 }
 
 function renderSlots() {

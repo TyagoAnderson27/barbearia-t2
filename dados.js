@@ -14,7 +14,9 @@
     // coloque as fotos lá. Em "src" vai o caminho; em "legenda", o nome do corte.
     // Para tirar a galeria, deixe a lista vazia: galeria: []
     galeria: [
-      { src: "image/corte-1.jpg", legenda: "Degradê navalhado" },
+      { src: "image/galeria-social-degrade.jpg", legenda: "Social com degradê" },
+      { src: "image/galeria-degrade-barba.jpg", legenda: "Degradê com barba" },
+      { src: "image/galeria-degrade-navalhado.jpg", legenda: "Degradê navalhado" },
       { src: "image/corte-2.jpg", legenda: "Corte clássico" },
       { src: "image/barba-1.jpg", legenda: "Barba na toalha quente" },
       { src: "image/corte-3.jpg", legenda: "Corte + barba" },
