@@ -28,7 +28,10 @@
     mapa: {
       coord: "-3.8316388,-38.5219083",
       bairro: "Jangurussu, Fortaleza - CE, 60866-190",
-      link: "https://www.google.com/maps/place/T2+BARBERSHOP/@-3.8316388,-38.5219083,17z/data=!4m6!3m5!1s0x7c75139c2e757b7:0xe79197d25e593d39!8m2!3d-3.8316388!4d-38.5219083"
+      link: "https://www.google.com/maps/place/T2+BARBERSHOP/@-3.8316388,-38.5219083,17z/data=!4m6!3m5!1s0x7c75139c2e757b7:0xe79197d25e593d39!8m2!3d-3.8316388!4d-38.5219083",
+      // Link direto de avaliação do Google (abre a janela de estrelas). Feito com o Place ID da T2 no Google Maps.
+      // Também serve o link de "Pedir avaliações" do Perfil da Empresa. Vazio = abre a barbearia no Google.
+      avaliar: "https://search.google.com/local/writereview?placeid=ChIJt1fnwjlRxwcROT1ZXtKXkec"
     },
     // Horários extras em datas especiais (ex.: Corujão de Natal). Somam-se ao expediente normal do dia.
     // A seção some do site sozinha depois que a data passa. Para tirar antes, deixe: extras: []

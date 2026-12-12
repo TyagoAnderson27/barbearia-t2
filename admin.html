@@ -7,7 +7,7 @@
 <title>Agenda T2 Barbershop</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=5">
 <link rel="manifest" href="manifest-admin.json">
 <meta name="theme-color" content="#c8171e">
 <link rel="icon" type="image/png" sizes="192x192" href="image/admin-icon-192.png">
@@ -115,6 +115,66 @@
         </form>
       </div>
 
+      <section class="panel bloco-hist" id="blocoHist" aria-labelledby="tituloHist">
+        <h2 id="tituloHist">Histórico</h2>
+        <p class="fine">Todos os atendimentos confirmados pelo painel, para consultar depois. Escolha o período e toque em Buscar.</p>
+        <div class="hist-rapido" role="group" aria-label="Período rápido">
+          <button type="button" class="btn btn-small" data-periodo="hoje">Hoje</button>
+          <button type="button" class="btn btn-small" data-periodo="7">Últimos 7 dias</button>
+          <button type="button" class="btn btn-small" data-periodo="mes">Este mês</button>
+          <button type="button" class="btn btn-small" data-periodo="mesPassado">Mês passado</button>
+        </div>
+        <form id="formHist" class="hist-filtros" novalidate>
+          <div>
+            <label class="sub" for="histDe">De</label>
+            <input type="date" id="histDe">
+          </div>
+          <div>
+            <label class="sub" for="histAte">Até</label>
+            <input type="date" id="histAte">
+          </div>
+          <div>
+            <label class="sub" for="histBarbeiro">Barbeiro</label>
+            <select id="histBarbeiro"></select>
+          </div>
+          <div>
+            <label class="sub" for="histSituacao">Situação</label>
+            <select id="histSituacao">
+              <option value="validos">Atendidos e agendados</option>
+              <option value="naoFinalizado">Só não finalizados</option>
+              <option value="faltou">Só faltas</option>
+              <option value="cancelado">Só cancelados</option>
+              <option value="todos">Todos</option>
+            </select>
+          </div>
+          <div class="hist-busca">
+            <label class="sub" for="histBusca">Cliente (nome ou telefone)</label>
+            <input type="text" id="histBusca" autocomplete="off" placeholder="Ex.: João ou 99447">
+          </div>
+          <button class="btn btn-primary" type="submit" id="btnHist">Buscar</button>
+        </form>
+        <p class="erro" id="erroHist" aria-live="polite"></p>
+        <div id="histResultado" hidden>
+          <div class="hist-cards" id="histCards"></div>
+          <div class="hist-grupos">
+            <div><h3>Por barbeiro</h3><ul class="hist-rank" id="histBarbeiros"></ul></div>
+            <div><h3>Serviços mais pedidos</h3><ul class="hist-rank" id="histServicos"></ul></div>
+            <div><h3>Clientes que mais voltam</h3><ul class="hist-rank" id="histClientes"></ul></div>
+          </div>
+          <div class="hist-topo-lista">
+            <h3>Atendimentos <span id="histConta"></span></h3>
+            <button type="button" class="btn btn-small" id="histCsv">Baixar planilha</button>
+          </div>
+          <div class="hist-tabela-wrap">
+            <table class="hist-tabela">
+              <thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Barbeiro</th><th class="num">Valor</th><th>Situação</th><th><span class="vh">Ações</span></th></tr></thead>
+              <tbody id="histLinhas"></tbody>
+            </table>
+          </div>
+          <p class="fine hist-nota" id="histNota"></p>
+        </div>
+      </section>
+
       <section class="panel bloco-folga" id="blocoFolga" aria-label="Folga do barbeiro">
         <h2>Folga do barbeiro</h2>
         <p class="fine">Suspende todos os horários de um barbeiro no dia, mesmo com a barbearia aberta. Os horários dele somem do site; o outro barbeiro continua normal.</p>
@@ -154,11 +214,34 @@
   </section>
 </main>
 
+<!-- Finalizar atendimento: confirma o valor cobrado (e o que foi acrescentado na hora) -->
+<dialog class="dlg" id="dlgFinalizar" aria-labelledby="tituloFinalizar">
+  <form method="dialog" id="formFinalizar" novalidate>
+    <h2 id="tituloFinalizar">Finalizar atendimento</h2>
+    <p class="dlg-info" id="finInfo"></p>
+    <div class="field">
+      <label class="sub" for="finValor">Valor cobrado (R$)</label>
+      <input type="text" id="finValor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 35,00">
+      <p class="dlg-dica" id="finPrevisto"></p>
+    </div>
+    <div class="field">
+      <label class="sub" for="finExtras">Acrescentou algo na hora? (opcional)</label>
+      <input type="text" id="finExtras" autocomplete="off" maxlength="80" placeholder="Ex.: sobrancelha">
+    </div>
+    <p class="erro" id="erroFinalizar" aria-live="polite"></p>
+    <div class="dlg-acoes">
+      <button type="submit" class="btn btn-primary" id="btnFinalizar">Finalizar</button>
+      <button type="button" class="btn" id="finVoltar">Voltar</button>
+    </div>
+    <button type="button" class="dlg-desfazer" id="finDesfazer" hidden>Desfazer finalização</button>
+  </form>
+</dialog>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="dados.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>

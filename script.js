@@ -155,7 +155,8 @@ function textoMarca() {
   $("#btnRota").href = "https://www.google.com/maps/dir/?api=1&destination=" + lugar;
   $("#btnMaps").href = mp.link || "https://www.google.com/maps/search/?api=1&query=" + lugar;
   $("#btnWaze").href = mp.coord ? "https://waze.com/ul?ll=" + lugar + "&navigate=yes" : "https://waze.com/ul?q=" + lugar + "&navigate=yes";
-  $("#mapa").src = "https://maps.google.com/maps?q=" + lugar + "&z=17&hl=pt-BR&output=embed";
+  $("#btnAvaliar").href = mp.avaliar || "https://www.google.com/search?q=" + encodeURIComponent(CONFIG.nome + " " + CONFIG.endereco + " " + (mp.bairro || "") + " avaliações");
+  $("#mapa").src ="https://maps.google.com/maps?q=" + lugar + "&z=17&hl=pt-BR&output=embed";
   $("#heroArt").hidden = !CONFIG.mostrarLogo;
   document.title = CONFIG.nome;
 }
