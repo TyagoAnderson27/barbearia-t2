@@ -70,8 +70,33 @@ a { color: inherit; }
   @keyframes pole { from { background-position: 0 0, 0 0; } to { background-position: 0 0, var(--pole-tile) 0; } }
   @keyframes pole-sobe { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 calc(var(--pole-tile) * -1); } }
 }
-/* Faixa entre seções: aro metálico em cima e embaixo */
+/* Pontas cromadas, como no poste de verdade: cúpula de metal + anel em cada ponta.
+   ::before = ponta de cima (ou da esquerda), ::after = ponta de baixo (ou da direita). */
+.stripes {
+  --cromo-v: linear-gradient(to right, #45484e 0%, #b9bcc2 16%, #ffffff 30%, #c4c7cc 44%, #7b7e85 62%, #dfe1e5 82%, #4f5258 100%);
+  --cromo-h: linear-gradient(to bottom, #45484e 0%, #b9bcc2 16%, #ffffff 30%, #c4c7cc 44%, #7b7e85 62%, #dfe1e5 82%, #4f5258 100%);
+  position: relative;
+}
+.stripes::before, .stripes::after { content: ""; position: absolute; pointer-events: none; }
+/* Postes em pé (logo do topo e borda do cartão de horário): cúpula em cima e embaixo, um pouco mais larga que o tubo */
+.stripes.mark::before, .stripes.mark::after, .stripes.stripes-edge::before, .stripes.stripes-edge::after {
+  left: calc(var(--cap-sobra) * -1); right: calc(var(--cap-sobra) * -1); height: var(--cap-alt); background: var(--cromo-v);
+}
+.stripes.mark::before, .stripes.stripes-edge::before {
+  bottom: calc(100% - 2px); border-radius: 50% 50% 3px 3px / 75% 75% 3px 3px;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.5), inset 0 -4px 0 rgba(255,255,255,.45), 0 -1px 3px rgba(0,0,0,.4);
+}
+.stripes.mark::after, .stripes.stripes-edge::after {
+  top: calc(100% - 2px); border-radius: 3px 3px 50% 50% / 3px 3px 75% 75%;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,.5), inset 0 4px 0 rgba(255,255,255,.45), 0 2px 4px rgba(0,0,0,.45);
+}
+/* Faixa entre seções: um poste deitado, com ponta cromada nas duas extremidades */
 .pole-band { height: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.45); }
+.pole-band::before, .pole-band::after { top: -3px; bottom: -3px; width: 30px; background: var(--cromo-h); }
+.pole-band::before { left: 0; border-radius: 3px 50% 50% 3px / 3px 50% 50% 3px;
+  box-shadow: inset -2px 0 0 rgba(0,0,0,.5), inset -4px 0 0 rgba(255,255,255,.45), 2px 0 4px rgba(0,0,0,.4); }
+.pole-band::after { right: 0; border-radius: 50% 3px 3px 50% / 50% 3px 3px 50%;
+  box-shadow: inset 2px 0 0 rgba(0,0,0,.5), inset 4px 0 0 rgba(255,255,255,.45), -2px 0 4px rgba(0,0,0,.4); }
 
 /* Cabeçalho */
 .top {
@@ -81,8 +106,9 @@ a { color: inherit; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none;
   font: 800 26px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; min-width: 0; }
-.brand .mark { width: 14px; height: 32px; border-radius: 7px; flex: none;
-  box-shadow: 0 0 0 1.5px #1b1b1f, 0 0 0 3px #9a9ca3, 0 0 0 3.5px #2a2a2e, 0 3px 8px rgba(0,0,0,.5); }
+/* Poste do logo: tubo de 12x24 com as cúpulas cromadas por fora (ocupa uns 40px de altura no total) */
+.brand .mark { width: 12px; height: 24px; margin: 8px 2px; border-radius: 1px; flex: none; --cap-alt: 9px; --cap-sobra: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 nav { display: flex; align-items: center; gap: 22px; }
 nav a:not(.btn) { text-decoration: none; font: 600 15px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -117,7 +143,8 @@ h1 { font: 800 clamp(44px, 9vw, 84px)/.95 var(--font-display); text-transform: u
   position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
   padding: 24px 24px 24px 40px; overflow: hidden; min-width: 0;
 }
-.status .stripes-edge { position: absolute; inset: 0 auto 0 0; width: 16px; }
+/* Poste do cartão de horário: tubo em pé na lateral, com cúpula cromada em cima e embaixo */
+.status .stripes-edge { position: absolute; top: 18px; bottom: 18px; left: 12px; width: 13px; border-radius: 1px; --cap-alt: 14px; --cap-sobra: 3px; }
 .status-line { display: flex; align-items: center; gap: 10px; font: 700 22px/1.2 var(--font-label); letter-spacing: .06em; text-transform: uppercase; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.on { background: #2e9e5b; }
