@@ -140,6 +140,7 @@
     $("#barbeiroSel").innerHTML = barbeiros.map((b) => '<option value="' + b.id + '">' + esc(b.nome) + "</option>").join("");
     $("#folgaBarbeiro").innerHTML = barbeiros.map((b) => '<option value="' + esc(b.id) + '">' + esc(b.nome) + "</option>").join("");
     $("#folgaData").value = toISO(new Date());
+    if ($("#folgaDas")) montarHorasFolga();
     carregarFolgas();
     iniciarHist();
     $("#dia").value = toISO(new Date());
@@ -309,7 +310,8 @@
   function desenharLista() {
     $("#lista").innerHTML = reservas.map((r) => {
       if (r.tipo === "folga") {
-        return '<li><div class="hora">Folga</div><div class="info"><b>' + esc(r.barbeiroNome) + '</b><span>Todos os horários suspensos neste dia</span></div>' +
+        return '<li><div class="hora">' + (diaInteiro(r) ? "Folga" : horaFmt(r.inicio)) + '</div><div class="info"><b>' + esc(r.barbeiroNome) + '</b><span>' +
+          (diaInteiro(r) ? "Todos os horários suspensos neste dia" : "Horários suspensos " + faixaFolga(r)) + '</span></div>' +
           '<div class="acoes"><button type="button" class="btn btn-small" data-cancelar="' + esc(r.id) + '">Reativar horários</button></div></li>';
       }
       const link = linkAviso(r);
@@ -542,7 +544,7 @@
     if (!b) return;
     const r = reservas.find((x) => x.id === b.dataset.cancelar);
     if (r && r.tipo !== "folga" && terminou(r)) { $("#erroForm").textContent = "Esse horário já passou e não pode ser cancelado. Se o cliente não veio, use Faltou."; desenharLista(); return; }
-    if (!r || !window.confirm(r.tipo === "folga" ? "Reativar os horários de " + r.barbeiroNome + " neste dia?" : "Cancelar o horário de " + r.nome + " às " + horaFmt(r.inicio) + "? Ele volta a aparecer livre no site.")) return;
+    if (!r || !window.confirm(r.tipo === "folga" ? "Reativar os horários de " + r.barbeiroNome + " (" + faixaFolga(r) + ")?" : "Cancelar o horário de " + r.nome + " às " + horaFmt(r.inicio) + "? Ele volta a aparecer livre no site.")) return;
     try {
       const lote = db.batch();
       // folga é apagada; horário de cliente fica marcado como cancelado (vai para o histórico)
@@ -724,7 +726,27 @@
   });
   }
 
-  // ---- Folga do barbeiro: suspende todos os horários dele no dia (a barbearia continua aberta) ----
+  // ---- Folga do barbeiro: suspende os horários dele no dia inteiro ou num intervalo (a barbearia continua aberta) ----
+  const diaInteiro = (f) => f.inicio <= 0 && f.fim >= 1440;
+  const faixaFolga = (f) => (diaInteiro(f) ? "dia inteiro" : "das " + horaFmt(f.inicio) + " às " + horaFmt(f.fim));
+  // opções de horário (06:00 às 24:00, no mesmo passo da agenda)
+  function montarHorasFolga() {
+    const passo = CONFIG.passoMin || 30, ops = [];
+    for (let m = 360; m <= 1440; m += passo) ops.push(m);
+    $("#folgaDas").innerHTML = '<option value="">Dia inteiro</option>' + ops.filter((m) => m < 1440).map((m) => '<option value="' + m + '">' + horaFmt(m) + "</option>").join("");
+    desenharAteFolga();
+  }
+  function desenharAteFolga() {
+    const das = $("#folgaDas").value, sel = $("#folgaAteHora"), antes = sel.value;
+    if (das === "") { sel.innerHTML = '<option value="">—</option>'; sel.disabled = true; return; }
+    const passo = CONFIG.passoMin || 30, ops = [];
+    for (let m = Number(das) + passo; m <= 1440; m += passo) ops.push(m);
+    sel.innerHTML = ops.map((m) => '<option value="' + m + '">' + horaFmt(m) + "</option>").join("");
+    sel.disabled = false;
+    if (antes && ops.indexOf(Number(antes)) >= 0) sel.value = antes;
+    else sel.value = String(Math.min(Number(das) + 60, ops[ops.length - 1]));   // padrão: 1 hora
+  }
+  if ($("#folgaDas")) { $("#folgaDas").addEventListener("change", desenharAteFolga); }
   // Grava um "ocupados" de dia inteiro (00:00 às 24:00) para aquele barbeiro. O site já esconde os horários dele.
   let folgas = [];
   async function carregarFolgas() {
@@ -732,7 +754,7 @@
       const snap = await db.collection("agendamentos").where("tipo", "==", "folga").get();
       const hoje = toISO(new Date());
       folgas = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((f) => f.data >= hoje)
-        .sort((x, y) => (x.data === y.data ? (x.barbeiroNome < y.barbeiroNome ? -1 : 1) : x.data < y.data ? -1 : 1));
+        .sort((x, y) => (x.data === y.data ? (x.inicio - y.inicio || (x.barbeiroNome < y.barbeiroNome ? -1 : 1)) : x.data < y.data ? -1 : 1));
     } catch (e) { console.warn(e); folgas = []; }
     desenharFolgas();
   }
@@ -741,7 +763,7 @@
     $("#listaFolgas").innerHTML = folgas.map((f) => {
       const d = parseISO(f.data);
       return '<li><div class="hora">' + pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + '</div>' +
-        '<div class="info"><b>' + esc(f.barbeiroNome) + '</b><span>' + esc(dataLonga(f.data)) + ' · dia inteiro</span></div>' +
+        '<div class="info"><b>' + esc(f.barbeiroNome) + '</b><span>' + esc(dataLonga(f.data)) + " · " + esc(faixaFolga(f)) + '</span></div>' +
         '<div class="acoes"><button type="button" class="btn btn-small" data-folga-reativar="' + esc(f.id) + '">Reativar horários</button></div></li>';
     }).join("");
   }
@@ -754,6 +776,12 @@
     const ate = $("#folgaAte").value || de;
     if (!barb || !de) { erro.textContent = "Escolha o barbeiro e o dia."; return; }
     if (ate < de) { erro.textContent = "A data final precisa ser igual ou depois da inicial."; return; }
+    // intervalo de horas (vazio = dia inteiro)
+    const dasTxt = $("#folgaDas") ? $("#folgaDas").value : "";
+    const ini = dasTxt === "" ? 0 : Number(dasTxt);
+    const fimF = dasTxt === "" ? 1440 : Number($("#folgaAteHora").value);
+    if (!(fimF > ini)) { erro.textContent = "O horário final precisa ser depois do inicial."; return; }
+    const faixa = faixaFolga({ inicio: ini, fim: fimF });
     const dias = [];
     for (let d = parseISO(de); toISO(d) <= ate && dias.length <= 60; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
       if (CONFIG.horarios[d.getDay()]) dias.push(toISO(d));   // pula os dias em que a barbearia fecha
@@ -767,21 +795,21 @@
       let marcados = 0;
       for (const dia of dias) {
         const snap = await db.collection("agendamentos").where("data", "==", dia).get();
-        marcados += snap.docs.filter((d) => { const x = d.data(); return x.tipo !== "folga" && x.status !== "cancelado" && x.barbeiroId === barb.id; }).length;
+        marcados += snap.docs.filter((d) => { const x = d.data(); return x.tipo !== "folga" && x.status !== "cancelado" && x.barbeiroId === barb.id && x.inicio < fimF && x.fim > ini; }).length;
       }
-      if (marcados && !window.confirm(barb.nome + " já tem " + marcados + " cliente(s) marcado(s) nesse período. Eles continuam marcados e você precisa avisá-los. Suspender os horários mesmo assim?")) return;
+      if (marcados && !window.confirm(barb.nome + " já tem " + marcados + " cliente(s) marcado(s) nesse período (" + faixa + "). Eles continuam marcados e você precisa avisá-los. Suspender os horários mesmo assim?")) return;
       const lote = db.batch();
       dias.forEach((dia) => {
-        const id = "folga_" + barb.id + "_" + dia;
+        const id = "folga_" + barb.id + "_" + dia + (dasTxt === "" ? "" : "_" + ini + "-" + fimF);
         lote.set(db.collection("agendamentos").doc(id), {
           tipo: "folga", nome: "", telefone: "", servicoId: "", servicoNome: "",
-          barbeiroId: barb.id, barbeiroNome: barb.nome, data: dia, inicio: 0, fim: 1440,
+          barbeiroId: barb.id, barbeiroNome: barb.nome, data: dia, inicio: ini, fim: fimF,
           criadoEm: firebase.firestore.FieldValue.serverTimestamp()
         });
-        lote.set(db.collection("ocupados").doc(id), { data: dia, barbeiro: barb.id, inicio: 0, fim: 1440 });
+        lote.set(db.collection("ocupados").doc(id), { data: dia, barbeiro: barb.id, inicio: ini, fim: fimF });
       });
       await lote.commit();
-      ok.textContent = barb.nome + ": horários suspensos em " + dias.length + " dia(s). Eles já sumiram do site.";
+      ok.textContent = barb.nome + ": horários suspensos (" + faixa + ") em " + dias.length + " dia(s). Eles já sumiram do site.";
       $("#folgaAte").value = "";
       await Promise.all([carregarFolgas(), carregarDia()]);
     } catch (err) {
@@ -795,7 +823,7 @@
     const b = e.target.closest("[data-folga-reativar]");
     if (!b) return;
     const f = folgas.find((x) => x.id === b.dataset.folgaReativar);
-    if (!f || !window.confirm("Reativar os horários de " + f.barbeiroNome + " em " + dataLonga(f.data) + "? Eles voltam a aparecer no site.")) return;
+    if (!f || !window.confirm("Reativar os horários de " + f.barbeiroNome + " em " + dataLonga(f.data) + " (" + faixaFolga(f) + ")? Eles voltam a aparecer no site.")) return;
     try {
       const lote = db.batch();
       lote.delete(db.collection("agendamentos").doc(f.id));

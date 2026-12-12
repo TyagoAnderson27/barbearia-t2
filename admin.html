@@ -7,7 +7,7 @@
 <title>Agenda T2 Barbershop</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=6">
 <link rel="manifest" href="manifest-admin.json">
 <meta name="theme-color" content="#c8171e">
 <link rel="icon" type="image/png" sizes="192x192" href="image/admin-icon-192.png">
@@ -177,7 +177,7 @@
 
       <section class="panel bloco-folga" id="blocoFolga" aria-label="Folga do barbeiro">
         <h2>Folga do barbeiro</h2>
-        <p class="fine">Suspende todos os horários de um barbeiro no dia, mesmo com a barbearia aberta. Os horários dele somem do site; o outro barbeiro continua normal.</p>
+        <p class="fine">Suspende os horários de um barbeiro, o dia inteiro ou só um intervalo (ex.: almoço, compromisso), mesmo com a barbearia aberta. Os horários dele somem do site; o outro barbeiro continua normal.</p>
         <form id="formFolga" class="form-folga" novalidate>
           <div class="two">
             <div>
@@ -192,6 +192,16 @@
           <div class="field">
             <label class="sub" for="folgaAte">Até o dia (opcional, para vários dias seguidos)</label>
             <input type="date" id="folgaAte">
+          </div>
+          <div class="two folga-horas">
+            <div>
+              <label class="sub" for="folgaDas">Das</label>
+              <select id="folgaDas"></select>
+            </div>
+            <div>
+              <label class="sub" for="folgaAteHora">Até</label>
+              <select id="folgaAteHora" disabled></select>
+            </div>
           </div>
           <button class="btn btn-primary" type="submit" id="btnFolga">Suspender horários</button>
           <p class="erro" id="erroFolga" aria-live="polite"></p>
@@ -242,6 +252,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="dados.js"></script>
-<script src="admin.js?v=5"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

@@ -74,6 +74,8 @@
   .sit-faltou { color: #f2b84b; border-color: rgba(242, 184, 75, .5); }
   .sit-cancelado { color: var(--red-text); border-color: rgba(255, 107, 112, .45); }
   .hist-nota { margin-top: 10px; }
+  .form-folga .folga-horas { margin-top: 16px; }
+  .form-folga .folga-horas + .btn { margin-top: 20px; }
   .hist-excluir { padding: 4px 6px; border: 0; background: none; color: var(--muted); font: 500 13px/1.2 var(--font-body); text-decoration: underline; cursor: pointer; white-space: nowrap; }
   .hist-excluir:hover, .hist-excluir:focus-visible { color: var(--red-text); }
   .pedidos { margin-bottom: 24px; }
